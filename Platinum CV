@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Platinum CV</title>
+  <style>
+    :root{--bg:#0b0f14;--panel:#0f1620;--muted:#9aa6b2;--accent:#6ee7b7;--glass:rgba(255,255,255,0.03)}
+    html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial}
+    body{background:linear-gradient(180deg,#07111a 0%, #071014 100%);color:#e6eef3;display:flex;align-items:center;justify-content:center;padding:28px}
+    .container{width:100%;max-width:1100px}
+    .card{background:var(--panel);border-radius:14px;padding:18px;box-shadow:0 6px 30px rgba(2,6,23,0.6);}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#3dd1ff);display:grid;place-items:center;font-weight:700;color:#022}
+    h1{margin:0;font-size:18px}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+    .grid{display:grid;grid-template-columns:320px 1fr;gap:18px}
+    nav{padding:12px;background:var(--glass);border-radius:12px}
+    .nav-btn{display:block;padding:10px;border-radius:10px;color:var(--accent);background:transparent;border:1px solid rgba(255,255,255,0.03);text-decoration:none;margin-bottom:8px}
+    .nav-btn.active{background:linear-gradient(90deg, rgba(110,231,183,0.08), rgba(61,209,255,0.03));color:var(--accent);}
+    .small{font-size:13px;color:var(--muted);margin-top:6px}
+    .content{padding:14px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border-radius:12px;min-height:520px}
+    label{display:block;margin-top:10px;font-size:13px;color:var(--muted)}
+    input[type=text],textarea,select{width:100%;padding:10px;border-radius:8px;background:#061017;border:1px solid rgba(255,255,255,0.03);color:#e6eef3;font-size:14px}
+    textarea{min-height:100px;resize:vertical}
+    .row{display:flex;gap:10px}
+    .btn{display:inline-block;padding:10px 12px;border-radius:8px;border:none;background:var(--accent);color:#022;font-weight:600;cursor:pointer}
+    .btn.secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+    .actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+    .saved-list{margin-top:10px}
+    .item{padding:10px;border-radius:8px;background:rgba(255,255,255,0.02);display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    .hint{font-size:12px;color:var(--muted)}
+    .cv-preview{background:#06131a;padding:12px;border-radius:8px;color:#dfeef5}
+    footer{margin-top:12px;text-align:center;color:var(--muted);font-size:13px}
+    .suggest{display:flex;gap:8px;margin-top:8px}
+    .chip{padding:6px 8px;border-radius:999px;border:1px solid rgba(255,255,255,0.03);background:transparent;font-size:13px;cursor:pointer}
+    @media(max-width:880px){.grid{grid-template-columns:1fr;}.container{padding:12px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <header>
+        <div class="brand">
+          <div class="logo">PC</div>
+          <div>
+            <h1>Platinum CV</h1>
+            <p class="lead">Create CVs & Cover Letters • AI suggestions • Saved locally</p>
+          </div>
+        </div>
+        <div>
+          <div class="small">Dark, minimal — local storage saving</div>
+        </div>
+      </header>
+
+      <div class="grid">
+        <nav>
+          <a href="#" class="nav-btn active" data-view="dashboard">Dashboard</a>
+          <a href="#" class="nav-btn" data-view="cv">Create CV</a>
+          <a href="#" class="nav-btn" data-view="letter">Create Cover Letter</a>
+          <a href="#" class="nav-btn" data-view="tips">Career Tips</a>
+          <div class="small">Saved docs are stored in this browser on this device.</div>
+          <div class="saved-list" id="savedList"></div>
+        </nav>
+
+        <main class="content">
+          <!-- Dashboard -->
+          <section id="dashboard" class="view">
+            <h2>Dashboard</h2>
+            <p class="hint">Start a new CV or cover letter — or open a saved document from the left.</p>
+            <div style="display:flex;gap:12px;margin-top:16px">
+              <button class="btn" id="newCV">Create CV</button>
+              <button class="btn secondary" id="newLetter">Create Cover Letter</button>
+              <button class="btn secondary" id="exportAll">Export All (JSON)</button>
+            </div>
+
+            <div style="margin-top:18px">
+              <h3>Quick preview</h3>
+              <div class="cv-preview" id="quickPreview">No document selected yet — make a CV to see it here.</div>
+            </div>
+          </section>
+
+          <!-- CV Builder -->
+          <section id="cv" class="view" style="display:none">
+            <h2>Create CV</h2>
+            <label>Full name</label>
+            <input type="text" id="cv_name" placeholder="e.g. Ryan Biden">
+            <div class="row">
+              <div style="flex:1">
+                <label>Title</label>
+                <input type="text" id="cv_title" placeholder="e.g. Customer Service Representative">
+              </div>
+              <div style="width:160px">
+                <label>Location</label>
+                <input type="text" id="cv_location" placeholder="Nairobi, Kenya">
+              </div>
+            </div>
+
+            <label>Summary</label>
+            <textarea id="cv_summary" placeholder="Short professional summary..."></textarea>
+
+            <div style="display:flex;gap:12px;margin-top:8px;align-items:center">
+              <div style="flex:1">
+                <label>Experience (one per line — format: Company | Role | Years | Key points separated by ; )</label>
+                <textarea id="cv_experience" placeholder="Acme Ltd | Customer Rep | 2022-2024 | Handled 50 calls/day; Trained interns"></textarea>
+              </div>
+              <div style="width:260px">
+                <label>Skills (comma separated)</label>
+                <textarea id="cv_skills" placeholder="Customer service, MS Excel, Communication"></textarea>
+                <div class="suggest">
+                  <button class="chip" id="suggestSkills">Suggest Skills</button>
+                </div>
+              </div>
+            </div>
+
+            <label>Education (one per line: Institution | Qualification | Year)</label>
+            <textarea id="cv_education" placeholder="Co-operative University of Kenya | BA Business | 2026"></textarea>
+
+            <div class="actions">
+              <button class="btn" id="saveCV">Save CV</button>
+              <button class="btn secondary" id="previewCV">Preview</button>
+              <button class="btn secondary" id="clearCV">Clear</button>
+              <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+                <button class="btn secondary" id="suggestResp">Suggest Responsibilities</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Cover Letter Builder -->
+          <section id="letter" class="view" style="display:none">
+            <h2>Create Cover Letter</h2>
+            <label>To (Company / Hiring Manager)</label>
+            <input type="text" id="lt_to" placeholder="Independent Electoral and Boundaries Commission">
+            <label>Position</label>
+            <input type="text" id="lt_position" placeholder="Counting Polling Clerk">
+            <label>Opening paragraph</label>
+            <textarea id="lt_open" placeholder="Why you are applying and a quick hook..."></textarea>
+            <label>Body — highlight your experience/skills</label>
+            <textarea id="lt_body" placeholder="Use bullet ideas or write a short paragraph..."></textarea>
+            <label>Closing paragraph</label>
+            <textarea id="lt_close" placeholder="Polite closing and call to action..."></textarea>
+
+            <div class="actions">
+              <button class="btn" id="saveLetter">Save Letter</button>
+              <button class="btn secondary" id="previewLetter">Preview</button>
+              <button class="btn secondary" id="clearLetter">Clear</button>
+              <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+                <button class="btn secondary" id="suggestLines">Suggest Cover Letter Lines</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Tips -->
+          <section id="tips" class="view" style="display:none">
+            <h2>Career Tips</h2>
+            <ul>
+              <li>Keep your CV to 1 page (2 only if you have long experience).</li>
+              <li>Use action verbs: Managed, Led, Improved, Reduced, Increased.</li>
+              <li>Tailor cover letters to the job — mention the company and position.</li>
+              <li>Proofread — read aloud to catch errors.</li>
+            </ul>
+          </section>
+
+        </main>
+      </div>
+
+      <footer>Platinum CV — saved locally on this device • Export or copy to use elsewhere</footer>
+    </div>
+  </div>
+
+  <script>
+    /* Simple single-file app with localStorage persistence + placeholder AI suggestions */
+    const views = document.querySelectorAll('.view');
+    const navBtns = document.querySelectorAll('.nav-btn');
+    const savedList = document.getElementById('savedList');
+    const quickPreview = document.getElementById('quickPreview');
+
+    function show(viewId){
+      views.forEach(v=>v.style.display='none');
+      document.getElementById(viewId).style.display='block';
+      navBtns.forEach(b=>b.classList.toggle('active', b.dataset.view===viewId));
+    }
+    navBtns.forEach(b=>b.addEventListener('click', e=>{e.preventDefault();show(b.dataset.view)}));
+
+    // Local storage helpers
+    function loadIndex(){
+      try{return JSON.parse(localStorage.getItem('platinum_index')||'[]')}catch(e){return []}
+    }
+    function saveIndex(idx){localStorage.setItem('platinum_index', JSON.stringify(idx))}
+    function saveDoc(id, data){localStorage.setItem('platinum_doc_'+id, JSON.stringify(data));
+      const idx = loadIndex(); if(!idx.includes(id)) {idx.unshift(id); saveIndex(idx)}; renderSaved();}
+    function loadDoc(id){return JSON.parse(localStorage.getItem('platinum_doc_'+id) || 'null')}
+    function deleteDoc(id){localStorage.removeItem('platinum_doc_'+id); const idx=loadIndex().filter(x=>x!==id); saveIndex(idx); renderSaved();}
+
+    function renderSaved(){
+      const idx = loadIndex(); savedList.innerHTML=''; if(idx.length===0){savedList.innerHTML='<div class="hint">No saved documents</div>';return}
+      idx.forEach(id=>{
+        const data = loadDoc(id); if(!data) return;
+        const div = document.createElement('div'); div.className='item';
+        div.innerHTML = `<div style="min-width:0"><div style='font-weight:600'>${data.title||'(Untitled)'}</div><div class='hint'>${data.type} • ${new Date(data.updated||0).toLocaleString()}</div></div><div style='display:flex;gap:8px'><button class='btn secondary load' data-id='${id}'>Open</button><button class='btn secondary export' data-id='${id}'>Export</button><button class='btn secondary del' data-id='${id}'>Delete</button></div>`
+        savedList.appendChild(div);
+      })
+      // attach handlers
+      document.querySelectorAll('.load').forEach(b=>b.addEventListener('click',()=>openDoc(b.dataset.id)));
+      document.querySelectorAll('.del').forEach(b=>b.addEventListener('click',()=>{if(confirm('Delete this document?')) deleteDoc(b.dataset.id)}));
+      document.querySelectorAll('.export').forEach(b=>b.addEventListener('click',()=>{const d=loadDoc(b.dataset.id); download(JSON.stringify(d,null,2),(d.title||'document')+'.json','application/json')}));
+    }
+
+    function download(content, filename, mime){
+      const blob = new Blob([content], {type: mime||'text/plain'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download = filename; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(url); a.remove()},50);
+    }
+
+    // New document buttons
+    document.getElementById('newCV').addEventListener('click', ()=>{show('cv'); clearCV();});
+    document.getElementById('newLetter').addEventListener('click', ()=>{show('letter'); clearLetter();});
+
+    // CV actions
+    const cv_name = document.getElementById('cv_name');
+    const cv_title = document.getElementById('cv_title');
+    const cv_location = document.getElementById('cv_location');
+    const cv_summary = document.getElementById('cv_summary');
+    const cv_experience = document.getElementById('cv_experience');
+    const cv_skills = document.getElementById('cv_skills');
+    const cv_education = document.getElementById('cv_education');
+
+    document.getElementById('saveCV').addEventListener('click', ()=>{
+      const id = 'cv_'+Date.now();
+      const data = {id,type:'CV',title:cv_name.value||cv_title.value||'Untitled CV',updated:Date.now(),payload:{name:cv_name.value,title:cv_title.value,location:cv_location.value,summary:cv_summary.value,experience:cv_experience.value,skills:cv_skills.value,education:cv_education.value}};
+      saveDoc(id,data); alert('Saved locally — open from the dashboard list.'); renderQuickPreview(data);
+    });
+    document.getElementById('previewCV').addEventListener('click', ()=>{const d = {title:cv_name.value||cv_title.value||'Preview',type:'CV',payload:{name:cv_name.value,title:cv_title.value,location:cv_location.value,summary:cv_summary.value,experience:cv_experience.value,skills:cv_skills.value,education:cv_education.value}}; renderQuickPreview(d)});
+    document.getElementById('clearCV').addEventListener('click', clearCV);
+    function clearCV(){cv_name.value='';cv_title.value='';cv_location.value='';cv_summary.value='';cv_experience.value='';cv_skills.value='';cv_education.value='';}
+
+    // Letter actions
+    const lt_to = document.getElementById('lt_to');
+    const lt_position = document.getElementById('lt_position');
+    const lt_open = document.getElementById('lt_open');
+    const lt_body = document.getElementById('lt_body');
+    const lt_close = document.getElementById('lt_close');
+
+    document.getElementById('saveLetter').addEventListener('click', ()=>{
+      const id = 'lt_'+Date.now();
+      const data = {id,type:'Cover Letter',title:lt_position.value||lt_to.value||'Untitled Letter',updated:Date.now(),payload:{to:lt_to.value,position:lt_position.value,open:lt_open.value,body:lt_body.value,close:lt_close.value}};
+      saveDoc(id,data); alert('Saved locally — open from the dashboard list.');
+    });
+    document.getElementById('previewLetter').addEventListener('click', ()=>{
+      const d={title:lt_position.value||lt_to.value||'Preview Letter',type:'Cover Letter',payload:{to:lt_to.value,position:lt_position.value,open:lt_open.value,body:lt_body.value,close:lt_close.value}}; renderQuickPreview(d);
+    });
+    document.getElementById('clearLetter').addEventListener('click', ()=>{lt_to.value='';lt_position.value='';lt_open.value='';lt_body.value='';lt_close.value='';});
+
+    // Suggestion placeholders (simple local logic)
+    const skillsPool = [
+      'Customer Service','Communication','Problem Solving','MS Excel','Time Management','Teamwork','Conflict Resolution','Sales','Data Entry','Report Writing'
+    ];
+    const respPool = [
+      'Handled customer inquiries and resolved issues within SLA.','Managed daily customer support operations and trained new hires.','Improved customer satisfaction by streamlining complaint process.','Processed transactions and maintained accurate records.','Collaborated with cross-functional teams to improve service delivery.'
+    ];
+    const linesPool = [
+      'I am excited to apply for the [POSITION] role at [COMPANY] because I believe my experience in [SKILL] will add value.',
+      'With over [YEARS] years’ experience in [FIELD], I have developed strong [SKILL] skills that match the role requirements.',
+      'I am confident my proactive approach and customer-centred mindset will help your team deliver excellent results.'
+    ];
+
+    document.getElementById('suggestSkills').addEventListener('click', ()=>{
+      // take 4 random skills
+      const pick = shuffle(skillsPool).slice(0,4).join(', ');
+      cv_skills.value = cv_skills.value ? cv_skills.value + ', ' + pick : pick;
+    });
+    document.getElementById('suggestResp').addEventListener('click', ()=>{
+      const p = shuffle(respPool).slice(0,3).join('\n- ');
+      cv_summary.value = cv_summary.value ? cv_summary.value + '\n' + p : p;
+      alert('Inserted suggested responsibilities into the Summary field. You can edit them.');
+    });
+    document.getElementById('suggestLines').addEventListener('click', ()=>{
+      const pick = shuffle(linesPool).slice(0,2).join('\n\n');
+      // replace placeholders
+      const text = pick.replace(/\[POSITION\]/g, lt_position.value||'[POSITION]').replace(/\[COMPANY\]/g, lt_to.value||'[COMPANY]').replace(/\[SKILL\]/g, (cv_skills.value||'relevant skills')).replace(/\[YEARS\]/g, 'X');
+      lt_open.value = lt_open.value ? lt_open.value + '\n\n' + text : text;
+      alert('Inserted suggested lines into Opening paragraph (edit as needed).');
+    });
+
+    function shuffle(a){return a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);}
+
+    // Quick preview renderer (simple)
+    function renderQuickPreview(data){
+      if(!data) {quickPreview.textContent='No document selected.'; return}
+      if(data.type==='CV'){
+        const p=data.payload; quickPreview.innerHTML = `<div style="font-weight:700;font-size:16px">${escapeHtml(p.name||p.title||'Untitled')}</div><div style='color:var(--muted)'>${escapeHtml(p.title||'')}</div><div style='margin-top:8px'>${escapeHtml(p.summary||'')}</div><div style='margin-top:8px'><strong>Skills</strong><div class='hint'>${escapeHtml(p.skills||'')}</div></div>`;
+      } else {
+        const p=data.payload; quickPreview.innerHTML = `<div style="font-weight:700">${escapeHtml(p.position||data.title||'Cover Letter')}</div><div style='margin-top:8px'>${escapeHtml(p.open||'')}</div><div style='margin-top:8px'>${escapeHtml(p.body||'')}</div>`;
+      }
+    }
+
+    function escapeHtml(s){if(!s) return ''; return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>')}
+
+    // Open saved doc in appropriate view
+    function openDoc(id){const d = loadDoc(id); if(!d) return alert('Failed to load'); if(d.type==='CV'){show('cv'); fillCV(d.payload)} else {show('letter'); fillLetter(d.payload)} }
+    function fillCV(p){cv_name.value=p.name||'';cv_title.value=p.title||'';cv_location.value=p.location||'';cv_summary.value=p.summary||'';cv_experience.value=p.experience||'';cv_skills.value=p.skills||'';cv_education.value=p.education||''}
+    function fillLetter(p){lt_to.value=p.to||'';lt_position.value=p.position||'';lt_open.value=p.open||'';lt_body.value=p.body||'';lt_close.value=p.close||''}
+
+    // export all
+    document.getElementById('exportAll').addEventListener('click', ()=>{
+      const idx = loadIndex(); const all = idx.map(id=>loadDoc(id)); download(JSON.stringify(all,null,2),'platinum_docs_'+Date.now()+'.json','application/json');
+    });
+
+    // open first view
+    renderSaved(); show('dashboard');
+  </script>
+</body>
+</html>
